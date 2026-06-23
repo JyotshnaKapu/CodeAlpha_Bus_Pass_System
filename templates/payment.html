@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #acb6e5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .title {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .route {
+            font-size: 16px;
+            color: #555;
+        }
+
+        .fare {
+            font-size: 24px;
+            font-weight: bold;
+            color: green;
+            margin: 15px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #28a745;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <div class="title">🚌 Bus Ticket Payment</div>
+
+    <div class="route">
+        Route: <b>{{ bus.route }}</b>
+    </div>
+
+    <div class="fare">
+        ₹{{ bus.fare }}
+    </div>
+
+    <button id="payBtn">Pay Now</button>
+</div>
+
+<script>
+var options = {
+    "key": "{{ key_id }}",
+
+    // 🔥 IMPORTANT: ensure numeric value
+    "amount": Number("{{ order.amount }}"),
+
+    "currency": "INR",
+    "name": "Bus Pass System",
+    "description": "Ticket Payment",
+    "order_id": "{{ order.id }}",
+
+    // optional but helps stability
+    "prefill": {
+        "name": "User",
+        "email": "user@example.com"
+    },
+
+    "handler": function (response) {
+
+        console.log("Payment Success Response:", response);
+
+        fetch("/verify_payment", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
+                bus_id: "{{ bus.id }}"
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                window.location.href = "/tickets";
+            } else {
+                alert("Payment verification failed");
+                console.log(data);
+            }
+        })
+        .catch(err => {
+            console.error("Error:", err);
+        });
+    },
+
+    "modal": {
+        "ondismiss": function () {
+            console.log("Payment popup closed");
+        }
+    },
+
+    "theme": {
+        "color": "#28a745"
+    }
+};
+
+var rzp = new Razorpay(options);
+
+document.getElementById("payBtn").onclick = function (e) {
+    rzp.open();
+    e.preventDefault();
+};
+</script>
+
+</body>
+</html>

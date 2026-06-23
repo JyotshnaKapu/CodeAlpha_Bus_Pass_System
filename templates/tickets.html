@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}My Tickets{% endblock %}
+
+{% block content %}
+
+<style>
+#popup {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #28a745;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 9999;
+    animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+</style>
+
+<!-- Success Popup -->
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <div id="popup">
+            {{ messages[0] }}
+        </div>
+
+        <script>
+            setTimeout(function() {
+                let popup = document.getElementById("popup");
+                popup.style.opacity = "0";
+                popup.style.transition = "0.5s";
+
+                setTimeout(function() {
+                    popup.remove();
+                }, 500);
+
+            }, 3000);
+        </script>
+    {% endif %}
+{% endwith %}
+
+<h3 class="mb-4">🎟 My Tickets</h3>
+
+<div class="row">
+
+    {% for t in tickets %}
+    <div class="col-md-4 mb-3">
+
+        <div class="card p-3 text-center shadow-sm">
+
+            <h5>{{ t.ticket_no }}</h5>
+
+            <p>{{ t.route }}</p>
+
+            <p><b>{{ t.bus_no }}</b></p>
+
+            <h6 class="text-success">₹{{ t.fare }}</h6>
+
+            <div class="d-flex justify-content-center gap-2">
+
+                <a href="/view_ticket/{{ t.ticket_no }}"
+                   class="btn btn-primary btn-sm">
+                   View
+                </a>
+
+                <a href="/download_ticket/{{ t.ticket_no }}"
+                   class="btn btn-success btn-sm">
+                   PDF
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}
